@@ -1,0 +1,3 @@
+env: 
+imageName: "nginx"
+containerNum: 1

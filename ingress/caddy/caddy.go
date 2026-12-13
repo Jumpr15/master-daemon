@@ -1,6 +1,8 @@
 package caddy
 
 import (
+	"github.com/Jumpr15/master-daemon/ingress"
+
 	"net/http"
 	"io"
 	"log"
@@ -9,24 +11,13 @@ import (
 	"encoding/json"
 )
 
-type LoadBalancer interface {
-	GetUpstreamEndpointDetails(UpstreamEndpoint)
-	AddUpstreamEndpoint(UpstreamEndpoint)
-	DeleteUpstreamEndpoint(UpstreamEndpoint)
-}
-
 type CaddyAdmin struct {
 	Address string
 	Port string // or int?
 }
 
-type UpstreamEndpoint struct {
-	Id string
-	Address string
-	Port string
-}
 
-func (c *CaddyAdmin) GetUpstreamEndpointDetails(ue UpstreamEndpoint) {
+func (c *CaddyAdmin) GetUpstreamEndpointDetails(ue ingress.UpstreamEndpoint) {
 	res, err := http.Get(fmt.Sprintf("http://%s:%s/id/%s/", c.Address, c.Port, ue.Id))
 	if err != nil {
 		log.Fatal(err)
@@ -38,7 +29,7 @@ func (c *CaddyAdmin) GetUpstreamEndpointDetails(ue UpstreamEndpoint) {
 }
 
 // assumes http routes handler has @id: "upstream-handler"
-func (c *CaddyAdmin) AddUpstreamEndpoint(ue UpstreamEndpoint) { 
+func (c *CaddyAdmin) AddUpstreamEndpoint(ue ingress.UpstreamEndpoint) { 
 	client := &http.Client{}
 
 	req_body := map[string]string{
@@ -66,7 +57,7 @@ func (c *CaddyAdmin) AddUpstreamEndpoint(ue UpstreamEndpoint) {
 	fmt.Printf("%s\n", body)
 } // sends json payload of { "dial": address, "@id": id }
 
-func (c *CaddyAdmin) DeleteUpstreamEndpoint(ue UpstreamEndpoint) {
+func (c *CaddyAdmin) DeleteUpstreamEndpoint(ue ingress.UpstreamEndpoint) {
 	client := &http.Client{}
 
 	req, err := http.NewRequest("DELETE", fmt.Sprintf("http://%s:%s/id/%s/", c.Address, c.Port, ue.Id), nil)
